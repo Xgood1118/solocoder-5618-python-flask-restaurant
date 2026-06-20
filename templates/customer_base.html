@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}扫码点餐{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+    <header class="cust-header">
+        <h1>{{ table_number }}号桌 · 扫码点餐</h1>
+    </header>
+    <main class="cust-main">
+        {% block content %}{% endblock %}
+    </main>
+    <div class="cart-bar" id="cart-bar" style="display:none;" onclick="toggleCart()">
+        <span class="cart-icon">🛒</span>
+        <span class="cart-count" id="cart-count">0</span>
+        <span class="cart-total" id="cart-total">¥0.00</span>
+        <span class="cart-action">查看购物车</span>
+    </div>
+    <div class="cart-panel" id="cart-panel" style="display:none;">
+        <div class="cart-panel-header">
+            <h3>购物车</h3>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-panel-body" id="cart-panel-body">
+        </div>
+        <div class="cart-panel-footer">
+            <div class="cart-total-row">
+                <span>合计</span>
+                <span class="cart-total-big" id="cart-total-big">¥0.00</span>
+            </div>
+            <button class="submit-btn" id="submit-btn" onclick="submitOrder()">提交订单</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cart-overlay" style="display:none;" onclick="toggleCart()"></div>
+    <div class="success-toast" id="success-toast" style="display:none;">
+        <div class="success-content">✓ 订单已提交！服务员即将为您上菜</div>
+    </div>
+    <script>
+    var cart = {};
+    var tableId = '{{ table_id }}';
+    var menuData = {{ menu_data | safe }};
+
+    function renderMenu() {
+        var container = document.getElementById('menu-container');
+        var html = '';
+        for (var ci = 0; ci < menuData.categories.length; ci++) {
+            var cat = menuData.categories[ci];
+            html += '<div class="cat-section">';
+            html += '<h3 class="cat-title">' + cat.name + '</h3>';
+            html += '<div class="dish-list">';
+            for (var di = 0; di < menuData.dishes.length; di++) {
+                var dish = menuData.dishes[di];
+                if (dish.category_id !== cat.id) continue;
+                if (dish.is_sold_out) continue;
+                var qty = cart[dish.id] ? cart[dish.id].quantity : 0;
+                html += '<div class="dish-card">';
+                html += '<div class="dish-info">';
+                html += '<div class="dish-name">' + dish.name;
+                if (dish.is_signature) html += ' <span class="dish-tag sig">招牌</span>';
+                if (dish.spicy_level !== '不辣') html += ' <span class="dish-tag spicy">' + dish.spicy_level + '</span>';
+                html += '</div>';
+                if (dish.description) html += '<div class="dish-desc">' + dish.description + '</div>';
+                html += '<div class="dish-price">¥' + dish.price_yuan + '</div>';
+                html += '</div>';
+                html += '<div class="dish-action">';
+                if (qty > 0) {
+                    html += '<button class="qty-btn minus" onclick="changeQty(\'' + dish.id + '\',-1)">−</button>';
+                    html += '<span class="qty-num">' + qty + '</span>';
+                }
+                html += '<button class="qty-btn plus" onclick="changeQty(\'' + dish.id + '\',1)">+</button>';
+                html += '</div>';
+                html += '</div>';
+            }
+            html += '</div></div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function changeQty(dishId, delta) {
+        var dish = null;
+        for (var i = 0; i < menuData.dishes.length; i++) {
+            if (menuData.dishes[i].id === dishId) { dish = menuData.dishes[i]; break; }
+        }
+        if (!dish) return;
+        if (!cart[dishId]) {
+            cart[dishId] = { id: dishId, name: dish.name, price_fen: dish.price_fen, price_yuan: dish.price_yuan, quantity: 0 };
+        }
+        cart[dishId].quantity += delta;
+        if (cart[dishId].quantity <= 0) delete cart[dishId];
+        updateCartUI();
+        renderMenu();
+    }
+
+    function updateCartUI() {
+        var totalQty = 0, totalFen = 0;
+        var items = Object.values(cart);
+        for (var i = 0; i < items.length; i++) {
+            totalQty += items[i].quantity;
+            totalFen += items[i].price_fen * items[i].quantity;
+        }
+        var bar = document.getElementById('cart-bar');
+        bar.style.display = totalQty > 0 ? 'flex' : 'none';
+        document.getElementById('cart-count').textContent = totalQty;
+        document.getElementById('cart-total').textContent = '¥' + (totalFen / 100).toFixed(2);
+        document.getElementById('cart-total-big').textContent = '¥' + (totalFen / 100).toFixed(2);
+        var body = document.getElementById('cart-panel-body');
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html += '<div class="cart-item">';
+            html += '<div class="cart-item-name">' + it.name + '</div>';
+            html += '<div class="cart-item-ctrl">';
+            html += '<button class="qty-btn-sm" onclick="changeQty(\'' + it.id + '\',-1)">−</button>';
+            html += '<span>' + it.quantity + '</span>';
+            html += '<button class="qty-btn-sm" onclick="changeQty(\'' + it.id + '\',1)">+</button>';
+            html += '</div>';
+            html += '<div class="cart-item-price">¥' + (it.price_fen * it.quantity / 100).toFixed(2) + '</div>';
+            html += '</div>';
+        }
+        if (items.length === 0) html = '<div class="cart-empty">购物车为空</div>';
+        body.innerHTML = html;
+    }
+
+    function toggleCart() {
+        var panel = document.getElementById('cart-panel');
+        var overlay = document.getElementById('cart-overlay');
+        var isOpen = panel.style.display === 'block';
+        panel.style.display = isOpen ? 'none' : 'block';
+        overlay.style.display = isOpen ? 'none' : 'block';
+    }
+
+    function submitOrder() {
+        var items = Object.values(cart);
+        if (items.length === 0) return;
+        var notes = document.getElementById('order-notes') ? document.getElementById('order-notes').value : '';
+        var payload = { table_id: tableId, items: [], notes: notes };
+        for (var i = 0; i < items.length; i++) {
+            payload.items.push({ menu_item_id: items[i].id, quantity: items[i].quantity });
+        }
+        fetch('/customer/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) {
+                cart = {};
+                updateCartUI();
+                renderMenu();
+                toggleCart();
+                var toast = document.getElementById('success-toast');
+                toast.style.display = 'block';
+                setTimeout(function() { toast.style.display = 'none'; }, 3000);
+            } else {
+                alert(data.message || '提交失败');
+            }
+        })
+        .catch(function(e) { alert('网络错误，请重试'); });
+    }
+
+    renderMenu();
+    </script>
+</body>
+</html>

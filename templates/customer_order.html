@@ -1,0 +1,9 @@
+{% extends "customer_base.html" %}
+{% block title %}{{ table_number }}号桌 · 扫码点餐{% endblock %}
+{% block content %}
+<div id="menu-container"></div>
+<div class="order-notes-section">
+    <h3 class="cat-title">备注</h3>
+    <textarea id="order-notes" placeholder="如：少辣、不要香菜、加饭…" class="notes-textarea"></textarea>
+</div>
+{% endblock %}

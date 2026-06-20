@@ -32,7 +32,7 @@
             <h4>{{ o.table_number }}号桌 - 订单 {{ o.id[:8] }}</h4>
             <table class="data-table small">
                 <tbody>
-                    {% for item in o.order_items %}
+                    {% for item in o['order_items'] %}
                     {% if item.status != '已退菜' %}
                     <tr>
                         <td>{{ item.name }}{% if item.notes %} <small class="text-muted">({{ item.notes }})</small>{% endif %}</td>
@@ -125,29 +125,37 @@
 {% endblock %}
 {% block scripts %}
 <script>
-document.getElementById('discount-type').addEventListener('change', function() {
-    const val = this.value;
-    document.getElementById('discount-value-row').style.display =
-        (val === 'discount' || val === 'coupon') ? 'block' : 'none';
-});
+(function() {
+    var dt = document.getElementById('discount-type');
+    if (dt) {
+        dt.addEventListener('change', function() {
+            var val = this.value;
+            var vr = document.getElementById('discount-value-row');
+            if (vr) vr.style.display = (val === 'discount' || val === 'coupon') ? 'block' : 'none';
+        });
+    }
+})();
 
 function toggleSplit(type) {
-    const orderIds = '{{ selected_order_ids | join(',') }}';
-    const resultDiv = document.getElementById('split-result');
+    var orderIds = '{{ selected_order_ids | join(",") }}';
+    var resultDiv = document.getElementById('split-result');
+    if (!resultDiv || !orderIds) return;
     if (type === 'aa') {
-        const n = prompt('请输入人数：');
+        var n = prompt('请输入人数：');
         if (n && n > 0) {
-            fetch(`{{ url_for('payment_split_aa') }}?order_ids=${orderIds}&person_count=${n}`)
-                .then(r => r.json()).then(data => {
+            fetch('{{ url_for("payment_split_aa") }}?order_ids=' + encodeURIComponent(orderIds) + '&person_count=' + n)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
                     resultDiv.innerHTML = '<h5>AA制拆分结果：</h5><ul>' +
-                        data.map(d => `<li>第${d.person}人：¥${d.share_yuan}</li>`).join('') + '</ul>';
+                        data.map(function(d) { return '<li>第' + d.person + '人：¥' + d.share_yuan + '</li>'; }).join('') + '</ul>';
                 });
         }
     } else {
-        fetch(`{{ url_for('payment_split_by_order') }}?order_ids=${orderIds}`)
-            .then(r => r.json()).then(data => {
+        fetch('{{ url_for("payment_split_by_order") }}?order_ids=' + encodeURIComponent(orderIds))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
                 resultDiv.innerHTML = '<h5>按订单拆分：</h5><ul>' +
-                    data.map(d => `<li>订单${d.order_id.substring(0,8)} (${d.table_number}号桌)：¥${d.amount_yuan}</li>`).join('') + '</ul>';
+                    data.map(function(d) { return '<li>订单' + d.order_id.substring(0,8) + ' (' + d.table_number + '号桌)：¥' + d.amount_yuan + '</li>'; }).join('') + '</ul>';
             });
     }
 }

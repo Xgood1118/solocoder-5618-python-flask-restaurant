@@ -35,7 +35,7 @@
                         <span>¥{{ o.total_yuan }}</span>
                     </div>
                     <div class="order-items-mini">
-                        {% for item in o.order_items %}
+                        {% for item in o['order_items'] %}
                         <span class="order-item-mini">{{ item.name }}x{{ item.quantity }}{% if item.notes %} ({{ item.notes }}){% endif %}</span>
                         {% endfor %}
                     </div>
@@ -66,7 +66,7 @@
                     <tr><th>菜品</th><th>单价</th><th>数量</th><th>小计</th><th>备注</th><th>状态</th><th>操作</th></tr>
                 </thead>
                 <tbody>
-                    {% for item in current_order.order_items %}
+                    {% for item in current_order['order_items'] %}
                     <tr>
                         <td>{{ item.name }}</td>
                         <td>¥{{ item.price_yuan }}</td>

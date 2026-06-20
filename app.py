@@ -9,9 +9,29 @@ from app import payment as payment_mod
 from app import stats as stats_mod
 from app import OrderStatus
 from datetime import datetime
+import json
+import threading
+import time
+import logging
 
 app = Flask(__name__)
 app.secret_key = "restaurant-secret-key-2024"
+
+logger = logging.getLogger(__name__)
+
+
+def _reminder_worker():
+    while True:
+        try:
+            with app.app_context():
+                reservation_mod.check_and_send_reminders()
+        except Exception as e:
+            logger.error(f"Reminder check error: {e}")
+        time.sleep(60)
+
+
+reminder_thread = threading.Thread(target=_reminder_worker, daemon=True)
+reminder_thread.start()
 
 
 @app.route("/")
@@ -396,9 +416,66 @@ def history_page():
     return render_template("history.html", orders=orders, tables=tables, filters=filters)
 
 
+@app.route("/customer/<table_id>")
+def customer_order(table_id):
+    t = tables_mod.get_table(table_id)
+    if not t:
+        return "桌位不存在", 404
+    categories = menu_mod.list_categories()
+    dishes = menu_mod.list_menu_items(include_sold_out=False)
+    menu_data = json.dumps({
+        "categories": categories,
+        "dishes": dishes
+    }, ensure_ascii=False)
+    return render_template("customer_order.html",
+                           table_id=table_id,
+                           table_number=t["number"],
+                           menu_data=menu_data)
+
+
+@app.route("/customer/submit", methods=["POST"])
+def customer_submit():
+    data = request.get_json()
+    if not data:
+        return jsonify({"success": False, "message": "无效数据"}), 400
+    table_id = data.get("table_id", "")
+    items = data.get("items", [])
+    notes = data.get("notes", "")
+    if not table_id or not items:
+        return jsonify({"success": False, "message": "缺少必要信息"}), 400
+    t = store.tables.get(table_id)
+    if not t:
+        return jsonify({"success": False, "message": "桌位不存在"}), 400
+
+    existing = order_mod.get_orders_by_table(table_id, exclude_completed=True)
+    pending = [o for o in existing if o["status"] == OrderStatus.PENDING.value]
+    if pending:
+        order_id = pending[0]["id"]
+    else:
+        o = order_mod.create_order(table_id, waiter="顾客扫码")
+        order_id = o["id"]
+
+    for it in items:
+        mid = it.get("menu_item_id", "")
+        qty = it.get("quantity", 1)
+        if mid and qty > 0:
+            try:
+                order_mod.add_item(order_id, mid, qty, notes if it == items[-1] else "")
+            except ValueError as e:
+                return jsonify({"success": False, "message": str(e)}), 400
+
+    try:
+        order_mod.place_order(order_id)
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+
+    logger.info(f"[顾客下单] 桌{t.number}号 订单{order_id[:8]}")
+    return jsonify({"success": True, "order_id": order_id})
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("  小餐厅订位+点餐系统启动中...")
     print("  访问地址: http://127.0.0.1:5000")
     print("=" * 50)
-    app.run(host="0.0.0.0", port=8230, debug=True)
+    app.run(host="0.0.0.0", port=8180, debug=True)

@@ -47,7 +47,8 @@
                 </select>
                 <button type="submit" class="btn btn-sm">更新</button>
             </form>
-            <a href="{{ url_for('orders_page') }}?table_id={{ table.id }}" class="btn btn-sm btn-primary">点餐</a>
+            <a href="{{ url_for('orders_page', table_id=table.id) }}" class="btn btn-sm btn-primary">点餐</a>
+            <a href="{{ url_for('customer_order', table_id=table.id) }}" class="btn btn-sm btn-success" target="_blank">扫码点餐</a>
         </div>
     </div>
     {% endfor %}
