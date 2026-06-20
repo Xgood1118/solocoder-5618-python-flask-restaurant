@@ -1,0 +1,45 @@
+# R1 修复要求
+
+## 必须修复的问题（优先级从高到低）
+
+### P0: 修复 Jinja2 `dict.items` bug（阻塞 3 个页面）
+
+**问题**：`to_dict()` 返回的 dict 中有 key `items`，Jinja2 模板中 `{% for item in o.items %}` 解析为 Python `dict.items` 方法而非 key 值，导致 `TypeError: 'builtin_function_or_method' object is not iterable`（500）。
+
+**受影响位置**：
+- `templates/orders.html:38` — `{% for item in o.items %}` 遍历 `table_orders` 循环
+- `templates/order_detail.html:24` — `{% for item in order.items %}`
+- `templates/payment.html:35` — `{% for item in o.items %}` 遍历 `selected_orders` 循环
+
+**修改方案**：
+- Option A: 在 Jinja2 中直接用 `o['items']` 替代 `.items`
+- Option B: 给 dict 添加一个不冲突的别名 key（如 `order_items`），模板改为 `o.order_items`
+- Option C: 将 Order 的 `to_dict()` 中 `items` 改为 `order_items`
+
+### P1: 实现顾客端扫码点餐
+
+PROMPT 要求："顾客端（手机扫码点）：自己加菜、加购物车、提交订单"
+
+需要实现：
+- 二维码生成页（按桌号生成带参数的 URL）
+- 顾客端轻量页面（mobile-friendly）：当前桌号自动识别、菜品分类浏览、加购、提交订单
+- 服务员端能看到所有订单（服务员创建 + 顾客提交）；顾客提交的订单服务员可确认/修改
+- 每个桌号的二维码在桌位管理页显示/打印
+
+### P2: 激活 1 小时订位提醒
+
+- 方案：在 `app.py` 中启动一个后台线程，每隔 60 秒调用 `check_and_send_reminders()`
+- 或用 Flask `@app.before_request` 每次请求检查（注意性能）
+- 也可以用 APScheduler 定时任务
+
+### P3: 完善套餐功能
+
+- `_init_sample_data()` 示例数据中加入 2-3 个套餐（多个菜的组合）
+- `templates/menu.html` 增加"套餐"分类 Tab，展示套餐卡片（含组合菜品列表、套餐价 vs 单点价对比）
+- 点餐页面支持选择套餐一键加菜
+
+### 可选优化
+
+- 修正 `app.py` 中 print banner：端口号应显示 8230 而非 5000
+- 服务员点餐表单增加服务员姓名字段（`waiter` 参数已存在于 `create_order()`）
+- 菜单管理页面增加"新增菜品"功能（目前只有 `toggle_soldout`）

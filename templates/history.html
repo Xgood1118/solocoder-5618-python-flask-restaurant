@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}历史订单 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>历史订单</h2>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <input type="date" name="date_from" value="{{ filters.date_from or '' }}" placeholder="开始日期">
+        <input type="date" name="date_to" value="{{ filters.date_to or '' }}" placeholder="结束日期">
+        <select name="table_id">
+            <option value="">全部桌位</option>
+            {% for t in tables %}
+            <option value="{{ t.id }}" {% if filters.table_id == t.id %}selected{% endif %}>{{ t.number }}号</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="min_amount" value="{{ filters.min_amount or '' }}" placeholder="最低金额" step="0.01">
+        <input type="number" name="max_amount" value="{{ filters.max_amount or '' }}" placeholder="最高金额" step="0.01">
+        <button type="submit" class="btn">筛选</button>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>订单号</th><th>桌号</th><th>创建时间</th>
+            <th>状态</th><th>金额</th><th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id[:8] }}</td>
+            <td>{{ o.table_number }} 号</td>
+            <td>{{ o.created_at }}</td>
+            <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+            <td>¥{{ o.total_yuan }}</td>
+            <td><a href="{{ url_for('order_detail', order_id=o.id) }}" class="btn btn-sm">详情</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">暂无订单</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

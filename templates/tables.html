@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}桌位管理 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>桌位管理</h2>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <select name="location">
+            <option value="">全部位置</option>
+            <option value="大厅" {% if filters.location == '大厅' %}selected{% endif %}>大厅</option>
+            <option value="包间" {% if filters.location == '包间' %}selected{% endif %}>包间</option>
+            <option value="窗边" {% if filters.location == '窗边' %}selected{% endif %}>窗边</option>
+        </select>
+        <select name="status">
+            <option value="">全部状态</option>
+            <option value="空闲" {% if filters.status == '空闲' %}selected{% endif %}>空闲</option>
+            <option value="已预订" {% if filters.status == '已预订' %}selected{% endif %}>已预订</option>
+            <option value="用餐中" {% if filters.status == '用餐中' %}selected{% endif %}>用餐中</option>
+            <option value="清洁中" {% if filters.status == '清洁中' %}selected{% endif %}>清洁中</option>
+            <option value="维修中" {% if filters.status == '维修中' %}selected{% endif %}>维修中</option>
+        </select>
+        <button type="submit" class="btn">筛选</button>
+    </form>
+</div>
+
+<div class="tables-grid">
+    {% for table in tables %}
+    <div class="table-card status-{{ table.status }}">
+        <div class="table-header">
+            <span class="table-number">{{ table.number }} 号桌</span>
+            <span class="table-status">{{ table.status }}</span>
+        </div>
+        <div class="table-info">
+            <p>容量：{{ table.capacity }} 人</p>
+            <p>位置：{{ table.location }}</p>
+        </div>
+        <div class="table-actions">
+            <form method="post" action="{{ url_for('table_set_status', table_id=table.id) }}">
+                <select name="status">
+                    <option value="空闲">空闲</option>
+                    <option value="已预订">已预订</option>
+                    <option value="用餐中">用餐中</option>
+                    <option value="清洁中">清洁中</option>
+                    <option value="维修中">维修中</option>
+                </select>
+                <button type="submit" class="btn btn-sm">更新</button>
+            </form>
+            <a href="{{ url_for('orders_page') }}?table_id={{ table.id }}" class="btn btn-sm btn-primary">点餐</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

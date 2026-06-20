@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}排号管理 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>排号管理</h2>
+</div>
+
+<div class="queue-big-screen">
+    <div class="big-screen-panel">
+        <h3>当前叫号</h3>
+        {% if current_called %}
+        <div class="big-number">{{ current_called.number }} 号</div>
+        <p class="big-info">请到 {{ current_called.table_number if current_called.table_number else '前台' }} 就座</p>
+        {% else %}
+        <div class="big-number">--</div>
+        <p class="big-info">暂无叫号</p>
+        {% endif %}
+        <p>等待桌数：{{ queue_info.waiting_count }}</p>
+        <p>预计等待：{{ queue_info.estimated_wait_minutes }} 分钟</p>
+    </div>
+</div>
+
+<div class="queue-actions">
+    <button class="btn btn-primary" onclick="toggleForm('join-form')">+ 取号</button>
+    <form method="post" action="{{ url_for('queue_call_next') }}" style="display:inline;">
+        <button type="submit" class="btn btn-success">叫下一号</button>
+    </form>
+</div>
+
+<div id="join-form" class="form-card" style="display:none;">
+    <h3>取号排队</h3>
+    <form method="post" action="{{ url_for('queue_join') }}">
+        <div class="form-row">
+            <label>姓名</label>
+            <input type="text" name="guest_name" required>
+        </div>
+        <div class="form-row">
+            <label>电话</label>
+            <input type="text" name="phone" required>
+        </div>
+        <div class="form-row">
+            <label>人数</label>
+            <input type="number" name="guest_count" min="1" value="2" required>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">取号</button>
+            <button type="button" class="btn" onclick="toggleForm('join-form')">取消</button>
+        </div>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>号码</th><th>客人</th><th>电话</th><th>人数</th>
+            <th>取号时间</th><th>状态</th><th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for q in queue_list %}
+        <tr>
+            <td><strong>{{ q.number }} 号</strong></td>
+            <td>{{ q.guest_name }}</td>
+            <td>{{ q.phone }}</td>
+            <td>{{ q.guest_count }} 人</td>
+            <td>{{ q.created_at }}</td>
+            <td><span class="badge badge-{{ q.status }}">{{ q.status }}</span></td>
+            <td>
+                {% if q.status == '等待中' %}
+                <form method="post" action="{{ url_for('queue_call', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">叫号</button>
+                </form>
+                <form method="post" action="{{ url_for('queue_cancel', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">取消</button>
+                </form>
+                {% elif q.status == '已叫号' %}
+                <form method="post" action="{{ url_for('queue_serve', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">就座</button>
+                </form>
+                <form method="post" action="{{ url_for('queue_miss', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-warning">过号</button>
+                </form>
+                <form method="post" action="{{ url_for('queue_skip', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm">跳号</button>
+                </form>
+                {% elif q.status in ['已跳过', '已过号'] %}
+                <form method="post" action="{{ url_for('queue_requeue', queue_id=q.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-primary">重新排队</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">暂无排号</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleForm(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}控制台 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<h2>控制台</h2>
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>今日营业额</h3>
+        <p class="stat-value">¥{{ data.today.total_revenue_yuan }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>今日订单</h3>
+        <p class="stat-value">{{ data.today.order_count }} 单</p>
+    </div>
+    <div class="stat-card">
+        <h3>上座率</h3>
+        <p class="stat-value">{{ data.today.occupancy_rate }}%</p>
+    </div>
+    <div class="stat-card">
+        <h3>等待排号</h3>
+        <p class="stat-value">{{ data.queue.waiting_count }} 桌</p>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="panel">
+        <h3>桌位状态</h3>
+        <div class="table-status-grid">
+            <div class="table-status-item idle">
+                <span class="count">{{ data.tables.idle }}</span>
+                <span class="label">空闲</span>
+            </div>
+            <div class="table-status-item occupied">
+                <span class="count">{{ data.tables.occupied }}</span>
+                <span class="label">用餐中</span>
+            </div>
+            <div class="table-status-item reserved">
+                <span class="count">{{ data.tables.reserved }}</span>
+                <span class="label">已预订</span>
+            </div>
+            <div class="table-status-item cleaning">
+                <span class="count">{{ data.tables.cleaning }}</span>
+                <span class="label">清洁中</span>
+            </div>
+            <div class="table-status-item maintenance">
+                <span class="count">{{ data.tables.maintenance }}</span>
+                <span class="label">维修中</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>菜品销量排行</h3>
+        <table class="data-table">
+            <thead>
+                <tr><th>排名</th><th>菜品</th><th>销量</th><th>收入</th></tr>
+            </thead>
+            <tbody>
+                {% for dish in data.today.top_dishes %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ dish.name }}</td>
+                    <td>{{ dish.quantity }} 份</td>
+                    <td>¥{{ dish.revenue_yuan }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="empty">暂无数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h3>当前叫号</h3>
+        <div class="queue-display">
+            {% if data.queue.current_number > 0 %}
+            <p class="current-number">第 {{ data.queue.current_number }} 号</p>
+            {% else %}
+            <p class="current-number">暂无叫号</p>
+            {% endif %}
+            <p>等待：{{ data.queue.waiting_count }} 桌</p>
+            <p>预计等待：{{ data.queue.estimated_wait_minutes }} 分钟</p>
+            <a href="{{ url_for('queue_page') }}" class="btn btn-primary">排号管理</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

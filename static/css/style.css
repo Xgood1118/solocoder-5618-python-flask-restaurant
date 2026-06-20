@@ -1,0 +1,214 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; line-height: 1.6; }
+a { text-decoration: none; color: inherit; }
+.container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+
+.navbar { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
+.navbar .container { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; }
+.logo { font-size: 1.4rem; font-weight: 600; }
+.nav-menu { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-menu a { display: block; padding: 8px 14px; border-radius: 6px; transition: background 0.2s; font-size: 0.95rem; }
+.nav-menu a:hover { background: rgba(255,255,255,0.2); }
+
+.main-content { padding: 30px 20px; min-height: calc(100vh - 140px); }
+.footer { background: #333; color: #ccc; text-align: center; padding: 20px; font-size: 0.9rem; }
+
+h2 { margin-bottom: 20px; color: #2c3e50; }
+h3 { margin-bottom: 15px; color: #34495e; }
+h4 { margin-bottom: 12px; color: #34495e; }
+h5 { margin-bottom: 10px; color: #7f8c8d; }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+
+.alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; }
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+.btn { display: inline-block; padding: 8px 16px; background: #ecf0f1; color: #333; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+.btn:hover { background: #dfe4e6; }
+.btn-primary { background: #3498db; color: white; }
+.btn-primary:hover { background: #2980b9; }
+.btn-success { background: #27ae60; color: white; }
+.btn-success:hover { background: #229954; }
+.btn-danger { background: #e74c3c; color: white; }
+.btn-danger:hover { background: #c0392b; }
+.btn-warning { background: #f39c12; color: white; }
+.btn-warning:hover { background: #d68910; }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.btn-lg { padding: 12px 24px; font-size: 1.05rem; }
+
+.filter-bar { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.filter-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filter-form input, .filter-form select { padding: 7px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.9rem; }
+
+.data-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+.data-table th { background: #f8f9fa; font-weight: 600; color: #2c3e50; font-size: 0.9rem; }
+.data-table tr:hover td { background: #fafbfc; }
+.data-table .empty { text-align: center; color: #999; padding: 30px; }
+.data-table.small th, .data-table.small td { padding: 8px 10px; font-size: 0.9rem; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 500; }
+.badge-空闲, .badge-已确认, .badge-等待中, .badge-待下单 { background: #d4edda; color: #155724; }
+.badge-用餐中, .badge-已下单, .badge-已叫号 { background: #fff3cd; color: #856404; }
+.badge-清洁中, .badge-已上菜, .badge-已就座 { background: #cce5ff; color: #004085; }
+.badge-已预订, .badge-已跳过 { background: #e2e3e5; color: #383d41; }
+.badge-维修中, .badge-已取消, .badge-已过号, .badge-已退菜 { background: #f8d7da; color: #721c24; }
+.badge-已完成, .badge-已到店 { background: #d1ecf1; color: #0c5460; }
+.badge-已过期 { background: #e2e3e5; color: #6c757d; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.stat-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; }
+.stat-card h3 { font-size: 0.95rem; color: #7f8c8d; margin-bottom: 10px; font-weight: 500; }
+.stat-value { font-size: 2rem; font-weight: 700; color: #e74c3c; }
+
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+.panel { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+.table-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; }
+.table-status-item { padding: 20px; border-radius: 8px; text-align: center; color: white; }
+.table-status-item .count { display: block; font-size: 2rem; font-weight: 700; }
+.table-status-item .label { font-size: 0.9rem; opacity: 0.9; }
+.table-status-item.idle { background: #27ae60; }
+.table-status-item.occupied { background: #e67e22; }
+.table-status-item.reserved { background: #3498db; }
+.table-status-item.cleaning { background: #9b59b6; }
+.table-status-item.maintenance { background: #e74c3c; }
+
+.queue-display { text-align: center; }
+.current-number { font-size: 3rem; font-weight: 700; color: #e74c3c; margin-bottom: 15px; }
+
+.tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+.table-card { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-left: 5px solid #ccc; }
+.table-card.status-空闲 { border-left-color: #27ae60; }
+.table-card.status-已预订 { border-left-color: #3498db; }
+.table-card.status-用餐中 { border-left-color: #e67e22; }
+.table-card.status-清洁中 { border-left-color: #9b59b6; }
+.table-card.status-维修中 { border-left-color: #e74c3c; opacity: 0.7; }
+.table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.table-number { font-size: 1.2rem; font-weight: 700; color: #2c3e50; }
+.table-status { font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; background: #ecf0f1; }
+.table-info p { font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+.table-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.table-actions select { padding: 5px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.85rem; }
+
+.form-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; }
+.form-row { margin-bottom: 15px; }
+.form-row label { display: block; margin-bottom: 5px; font-weight: 500; color: #555; font-size: 0.9rem; }
+.form-row input, .form-row textarea, .form-row select { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; }
+.form-row input:focus, .form-row textarea:focus, .form-row select:focus { outline: none; border-color: #3498db; }
+.form-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+.queue-big-screen { margin-bottom: 25px; }
+.big-screen-panel { background: linear-gradient(135deg, #2c3e50, #34495e); color: white; padding: 40px; border-radius: 12px; text-align: center; }
+.big-screen-panel h3 { color: #ecf0f1; margin-bottom: 15px; }
+.big-number { font-size: 5rem; font-weight: 800; color: #f39c12; margin-bottom: 10px; }
+.big-info { font-size: 1.4rem; margin-bottom: 15px; }
+.queue-actions { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.menu-categories { margin-bottom: 20px; }
+.category-tabs { display: flex; gap: 5px; flex-wrap: wrap; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.tab { padding: 8px 18px; border-radius: 6px; color: #555; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+.tab:hover { background: #ecf0f1; }
+.tab.active { background: #3498db; color: white; }
+
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
+.menu-item-card { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); position: relative; }
+.menu-item-card.signature { border: 2px solid #f39c12; }
+.menu-item-card.sold-out { opacity: 0.6; }
+.menu-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+.menu-item-header h4 { font-size: 1.1rem; color: #2c3e50; }
+.menu-item-info .price { font-size: 1.3rem; font-weight: 700; color: #e74c3c; margin-bottom: 5px; }
+.menu-item-info .spicy { font-size: 0.85rem; color: #e67e22; margin-bottom: 5px; }
+.menu-item-info .desc { font-size: 0.85rem; color: #888; margin-bottom: 8px; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag { display: inline-block; padding: 2px 8px; background: #ecf0f1; color: #555; border-radius: 4px; font-size: 0.75rem; }
+.tag-signature { background: #f39c12; color: white; }
+.tag-soldout { background: #e74c3c; color: white; }
+.menu-item-actions { margin-top: 10px; }
+
+.orders-layout { display: grid; grid-template-columns: 220px 1fr; gap: 20px; }
+.order-sidebar { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); max-height: 80vh; overflow-y: auto; }
+.table-select-list { display: flex; flex-direction: column; gap: 8px; }
+.table-select-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 6px; background: #f8f9fa; font-size: 0.9rem; border-left: 4px solid #ccc; transition: all 0.2s; }
+.table-select-item:hover { background: #e9ecef; }
+.table-select-item.active { background: #3498db; color: white; }
+.table-select-item.status-空闲 { border-left-color: #27ae60; }
+.table-select-item.status-用餐中 { border-left-color: #e67e22; }
+.table-select-item.status-已预订 { border-left-color: #3498db; }
+.table-select-item.status-清洁中 { border-left-color: #9b59b6; }
+.table-select-item.status-维修中 { border-left-color: #e74c3c; opacity: 0.7; }
+.table-st { font-size: 0.75rem; opacity: 0.8; }
+
+.order-main { min-width: 0; }
+.order-header { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+.existing-orders { margin-top: 15px; }
+.order-summary-card { background: #f8f9fa; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.order-summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; font-size: 0.9rem; flex-wrap: wrap; }
+.order-items-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.order-item-mini { font-size: 0.8rem; background: white; padding: 3px 8px; border-radius: 4px; }
+.order-summary-actions { display: flex; gap: 8px; }
+
+.current-order-panel { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+.order-actions { margin-top: 15px; display: flex; gap: 10px; }
+
+.menu-order-section { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.menu-cat-section { margin-bottom: 20px; }
+.menu-order-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.menu-order-item { background: #f8f9fa; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.moi-name { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.moi-price { color: #e74c3c; font-weight: 600; font-size: 1rem; }
+.moi-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.qty-input { width: 55px; padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.85rem; }
+.notes-input { flex: 1; min-width: 60px; padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.85rem; }
+
+.empty-state { text-align: center; padding: 60px 20px; background: white; border-radius: 10px; color: #999; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.detail-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 25px; }
+.detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+.detail-row:last-child { border-bottom: none; }
+.detail-row span:first-child { color: #7f8c8d; }
+.detail-row span:last-child { font-weight: 500; }
+
+.payment-layout { display: grid; grid-template-columns: 300px 1fr; gap: 25px; }
+.payment-left, .payment-right { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.orders-checklist { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; max-height: 500px; overflow-y: auto; }
+.order-check-item { display: flex; align-items: center; gap: 8px; padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+.order-check-item:hover { background: #e9ecef; }
+.order-check-item input { width: 18px; height: 18px; }
+
+.bill-order { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+.bill-order:last-child { border-bottom: none; padding-bottom: 0; }
+
+.bill-summary { margin: 25px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 1rem; }
+.summary-row.final { border-top: 2px solid #ddd; margin-top: 10px; padding-top: 15px; font-size: 1.2rem; font-weight: 700; }
+.summary-row.discount { color: #27ae60; }
+.summary-row .big { font-size: 1.8rem; color: #e74c3c; }
+
+.discount-section, .split-section, .pay-section { margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee; }
+.split-section button { margin-right: 10px; margin-bottom: 10px; }
+#split-result { margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 6px; }
+#split-result ul { list-style: none; margin-top: 8px; }
+#split-result li { padding: 5px 0; border-bottom: 1px dashed #ddd; }
+#split-result li:last-child { border-bottom: none; }
+
+.receipt-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.receipt-content { background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; }
+.receipt-text { background: #fafafa; padding: 20px; border-radius: 6px; font-family: "Courier New", monospace; font-size: 0.9rem; white-space: pre-wrap; margin: 20px 0; }
+
+.text-muted { color: #999; font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+    .orders-layout, .payment-layout { grid-template-columns: 1fr; }
+    .order-sidebar { max-height: 300px; }
+    .nav-menu { font-size: 0.85rem; }
+    .nav-menu a { padding: 6px 10px; }
+}
+
+@media print {
+    .navbar, .footer, .form-actions, .page-header, .payment-left, .discount-section, .split-section, .pay-section { display: none !important; }
+    .receipt-content { box-shadow: none; max-width: 100%; }
+    .receipt-text { font-size: 12px; }
+}

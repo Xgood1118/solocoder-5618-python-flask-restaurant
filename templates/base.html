@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}小餐厅管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🍽️ 小餐厅管理系统</h1>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}">首页</a></li>
+                <li><a href="{{ url_for('tables_page') }}">桌位</a></li>
+                <li><a href="{{ url_for('reservations_page') }}">订位</a></li>
+                <li><a href="{{ url_for('queue_page') }}">排号</a></li>
+                <li><a href="{{ url_for('menu_page') }}">菜单</a></li>
+                <li><a href="{{ url_for('orders_page') }}">点餐</a></li>
+                <li><a href="{{ url_for('payment_page') }}">结账</a></li>
+                <li><a href="{{ url_for('history_page') }}">历史</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 小餐厅管理系统</p>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

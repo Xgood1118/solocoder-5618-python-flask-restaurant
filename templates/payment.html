@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}结账 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>结账</h2>
+</div>
+
+<div class="payment-layout">
+    <div class="payment-left">
+        <h3>选择订单</h3>
+        <form method="get" class="order-select-form">
+            <div class="orders-checklist">
+                {% for o in active_orders %}
+                <label class="order-check-item">
+                    <input type="checkbox" name="order_ids" value="{{ o.id }}"
+                           {% if o.id in selected_order_ids %}checked{% endif %}>
+                    <span>{{ o.table_number }}号桌 - {{ o.id[:8] }} - ¥{{ o.total_yuan }} ({{ o.status }})</span>
+                </label>
+                {% else %}
+                <p class="empty">暂无待结账订单</p>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">确认选择</button>
+        </form>
+    </div>
+
+    <div class="payment-right">
+        {% if selected_orders %}
+        <h3>账单明细</h3>
+        {% for o in selected_orders %}
+        <div class="bill-order">
+            <h4>{{ o.table_number }}号桌 - 订单 {{ o.id[:8] }}</h4>
+            <table class="data-table small">
+                <tbody>
+                    {% for item in o.items %}
+                    {% if item.status != '已退菜' %}
+                    <tr>
+                        <td>{{ item.name }}{% if item.notes %} <small class="text-muted">({{ item.notes }})</small>{% endif %}</td>
+                        <td>¥{{ item.price_yuan }} x {{ item.quantity }}</td>
+                        <td>¥{{ item.subtotal_yuan }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+
+        <div class="bill-summary">
+            <div class="summary-row"><span>合计</span><span>¥{{ calc.total_yuan }}</span></div>
+
+            <div class="discount-section">
+                <h4>优惠</h4>
+                <form method="post" action="{{ url_for('payment_apply_discount') }}" id="discount-form">
+                    <input type="hidden" name="order_ids" value="{{ selected_order_ids | join(',') }}">
+                    <div class="form-row">
+                        <label>优惠方式</label>
+                        <select name="discount_type" id="discount-type">
+                            <option value="">无优惠</option>
+                            <option value="full_reduction">满减(满100减10/满200减25/满300减50)</option>
+                            <option value="discount">折扣</option>
+                            <option value="round_off">抹零</option>
+                            <option value="coupon">优惠券</option>
+                        </select>
+                    </div>
+                    <div class="form-row" id="discount-value-row" style="display:none;">
+                        <label>优惠值</label>
+                        <input type="number" name="discount_value" step="0.01" placeholder="折扣率(如0.9)或金额(元)">
+                    </div>
+                    <button type="submit" class="btn">应用优惠</button>
+                </form>
+            </div>
+
+            {% if discount_applied %}
+            <div class="summary-row discount"><span>优惠</span><span>-¥{{ disc.discount_yuan }}</span></div>
+            <div class="summary-row final"><span>应付</span><span class="big">¥{{ disc.final_yuan }}</span></div>
+            {% else %}
+            <div class="summary-row final"><span>应付</span><span class="big">¥{{ calc.total_yuan }}</span></div>
+            {% endif %}
+        </div>
+
+        <div class="split-section">
+            <h4>拆账</h4>
+            <button type="button" class="btn" onclick="toggleSplit('aa')">AA制</button>
+            <button type="button" class="btn" onclick="toggleSplit('order')">按订单</button>
+            <div id="split-result"></div>
+        </div>
+
+        <div class="pay-section">
+            <h4>支付</h4>
+            <form method="post" action="{{ url_for('payment_submit') }}">
+                <input type="hidden" name="order_ids" value="{{ selected_order_ids | join(',') }}">
+                <input type="hidden" name="discount_type" value="{{ discount_type or '' }}">
+                <input type="hidden" name="discount_value" value="{{ discount_value or 0 }}">
+                <div class="form-row">
+                    <label>支付方式</label>
+                    <select name="method" required>
+                        <option value="现金">现金</option>
+                        <option value="微信">微信</option>
+                        <option value="支付宝">支付宝</option>
+                        <option value="刷卡">刷卡</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">确认支付</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="empty-state">请选择要结账的订单</div>
+        {% endif %}
+    </div>
+</div>
+
+{% if receipt %}
+<div class="receipt-modal" id="receipt-modal">
+    <div class="receipt-content">
+        <h3>支付成功！小票</h3>
+        <pre class="receipt-text">{{ receipt }}</pre>
+        <div class="form-actions">
+            <button onclick="window.print()" class="btn btn-primary">打印小票</button>
+            <button onclick="document.getElementById('receipt-modal').style.display='none'" class="btn">关闭</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('discount-type').addEventListener('change', function() {
+    const val = this.value;
+    document.getElementById('discount-value-row').style.display =
+        (val === 'discount' || val === 'coupon') ? 'block' : 'none';
+});
+
+function toggleSplit(type) {
+    const orderIds = '{{ selected_order_ids | join(',') }}';
+    const resultDiv = document.getElementById('split-result');
+    if (type === 'aa') {
+        const n = prompt('请输入人数：');
+        if (n && n > 0) {
+            fetch(`{{ url_for('payment_split_aa') }}?order_ids=${orderIds}&person_count=${n}`)
+                .then(r => r.json()).then(data => {
+                    resultDiv.innerHTML = '<h5>AA制拆分结果：</h5><ul>' +
+                        data.map(d => `<li>第${d.person}人：¥${d.share_yuan}</li>`).join('') + '</ul>';
+                });
+        }
+    } else {
+        fetch(`{{ url_for('payment_split_by_order') }}?order_ids=${orderIds}`)
+            .then(r => r.json()).then(data => {
+                resultDiv.innerHTML = '<h5>按订单拆分：</h5><ul>' +
+                    data.map(d => `<li>订单${d.order_id.substring(0,8)} (${d.table_number}号桌)：¥${d.amount_yuan}</li>`).join('') + '</ul>';
+            });
+    }
+}
+</script>
+{% endblock %}

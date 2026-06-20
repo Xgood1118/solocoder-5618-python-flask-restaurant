@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}点餐 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>点餐管理</h2>
+</div>
+
+<div class="orders-layout">
+    <div class="order-sidebar">
+        <h3>选择桌位</h3>
+        <div class="table-select-list">
+            {% for table in tables %}
+            <a href="{{ url_for('orders_page', table_id=table.id) }}"
+               class="table-select-item status-{{ table.status }} {% if selected_table and selected_table.id == table.id %}active{% endif %}">
+                <span class="table-num">{{ table.number }}号</span>
+                <span class="table-cap">{{ table.capacity }}人</span>
+                <span class="table-st">{{ table.status }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="order-main">
+        {% if selected_table %}
+        <div class="order-header">
+            <h3>{{ selected_table.number }} 号桌 - 点餐</h3>
+            {% if table_orders %}
+            <div class="existing-orders">
+                <h4>已有订单</h4>
+                {% for o in table_orders %}
+                <div class="order-summary-card">
+                    <div class="order-summary-header">
+                        <span>订单 {{ o.id[:8] }}</span>
+                        <span class="badge badge-{{ o.status }}">{{ o.status }}</span>
+                        <span>¥{{ o.total_yuan }}</span>
+                    </div>
+                    <div class="order-items-mini">
+                        {% for item in o.items %}
+                        <span class="order-item-mini">{{ item.name }}x{{ item.quantity }}{% if item.notes %} ({{ item.notes }}){% endif %}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="order-summary-actions">
+                        <a href="{{ url_for('order_detail', order_id=o.id) }}" class="btn btn-sm">详情</a>
+                        {% if o.status != '已完成' and o.status != '已取消' %}
+                        <a href="{{ url_for('payment_page', order_ids=o.id) }}" class="btn btn-sm btn-primary">结账</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if not current_order %}
+            <form method="post" action="{{ url_for('order_create') }}">
+                <input type="hidden" name="table_id" value="{{ selected_table.id }}">
+                <button type="submit" class="btn btn-success">+ 开新订单</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if current_order %}
+        <div class="current-order-panel">
+            <h4>当前订单 ({{ current_order.id[:8] }}) - {{ current_order.status }}</h4>
+            <table class="data-table">
+                <thead>
+                    <tr><th>菜品</th><th>单价</th><th>数量</th><th>小计</th><th>备注</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in current_order.items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>¥{{ item.price_yuan }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>¥{{ item.subtotal_yuan }}</td>
+                        <td>{{ item.notes }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>
+                            {% if current_order.status == '待下单' %}
+                            <form method="post" action="{{ url_for('order_remove_item', order_id=current_order.id, item_id=item.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                            </form>
+                            {% elif item.status == '待上菜' %}
+                            <form method="post" action="{{ url_for('order_serve_item', order_id=current_order.id, item_id=item.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-success">上菜</button>
+                            </form>
+                            {% elif item.status == '已上菜' %}
+                            <form method="post" action="{{ url_for('order_refund_item', order_id=current_order.id, item_id=item.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-warning">退菜</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty">暂无菜品，请从菜单添加</td></tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" style="text-align:right;"><strong>合计</strong></td><td><strong>¥{{ current_order.total_yuan }}</strong></td><td colspan="3"></td></tr>
+                </tfoot>
+            </table>
+            <div class="order-actions">
+                {% if current_order.status == '待下单' %}
+                <form method="post" action="{{ url_for('order_place', order_id=current_order.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-primary">确认下单</button>
+                </form>
+                {% endif %}
+                {% if current_order.status != '已完成' and current_order.status != '已取消' %}
+                <a href="{{ url_for('payment_page', order_ids=current_order.id) }}" class="btn btn-success">去结账</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="menu-order-section">
+            <h4>添加菜品</h4>
+            {% for cat in categories %}
+            <div class="menu-cat-section">
+                <h5>{{ cat.name }}</h5>
+                <div class="menu-order-grid">
+                    {% for item in menu_items if item.category_id == cat.id and not item.is_sold_out %}
+                    <form method="post" action="{{ url_for('order_add_item', order_id=current_order.id) }}" class="menu-order-item">
+                        <input type="hidden" name="menu_item_id" value="{{ item.id }}">
+                        <div class="moi-name">
+                            <strong>{{ item.name }}</strong>
+                            {% if item.is_signature %}<span class="tag tag-signature">招牌</span>{% endif %}
+                        </div>
+                        <div class="moi-price">¥{{ item.price_yuan }}</div>
+                        <div class="moi-actions">
+                            <input type="number" name="quantity" min="1" value="1" class="qty-input">
+                            <input type="text" name="notes" placeholder="备注" class="notes-input">
+                            <button type="submit" class="btn btn-sm btn-primary" {% if current_order.status == '已完成' %}disabled{% endif %}>+ 添加</button>
+                        </div>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">请选择一个桌位开始点餐</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

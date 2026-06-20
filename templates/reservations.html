@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}订位管理 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>订位管理</h2>
+    <button class="btn btn-primary" onclick="toggleForm('reservation-form')">+ 新增订位</button>
+</div>
+
+<div id="reservation-form" class="form-card" style="display:none;">
+    <h3>新增订位</h3>
+    <form method="post" action="{{ url_for('reservation_create') }}">
+        <div class="form-row">
+            <label>姓名</label>
+            <input type="text" name="guest_name" required>
+        </div>
+        <div class="form-row">
+            <label>电话</label>
+            <input type="text" name="phone" required>
+        </div>
+        <div class="form-row">
+            <label>人数</label>
+            <input type="number" name="guest_count" min="1" value="2" required>
+        </div>
+        <div class="form-row">
+            <label>到店时间</label>
+            <input type="datetime-local" name="arrival_time" required>
+        </div>
+        <div class="form-row">
+            <label>用餐时长(分钟)</label>
+            <input type="number" name="duration_minutes" min="30" value="90">
+        </div>
+        <div class="form-row">
+            <label>备注</label>
+            <textarea name="notes" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">确认订位</button>
+            <button type="button" class="btn" onclick="toggleForm('reservation-form')">取消</button>
+        </div>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>订位号</th><th>客人</th><th>电话</th><th>人数</th>
+            <th>到店时间</th><th>状态</th><th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reservations %}
+        <tr>
+            <td>{{ r.id[:8] }}</td>
+            <td>{{ r.guest_name }}</td>
+            <td>{{ r.phone }}</td>
+            <td>{{ r.guest_count }} 人</td>
+            <td>{{ r.arrival_time }}</td>
+            <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+            <td>
+                {% if r.status == '已确认' %}
+                <form method="post" action="{{ url_for('reservation_arrive', reservation_id=r.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">到店</button>
+                </form>
+                <form method="post" action="{{ url_for('reservation_cancel', reservation_id=r.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">取消</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">暂无订位</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleForm(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

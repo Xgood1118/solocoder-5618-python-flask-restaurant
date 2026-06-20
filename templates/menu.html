@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}菜单管理 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>菜单管理</h2>
+</div>
+
+<div class="menu-categories">
+    <div class="category-tabs">
+        <a href="{{ url_for('menu_page') }}" class="tab {% if not current_category %}active{% endif %}">全部</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('menu_page', category_id=cat.id) }}" class="tab {% if current_category == cat.id %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="menu-grid">
+    {% for item in menu_items %}
+    <div class="menu-item-card {% if item.is_sold_out %}sold-out{% endif %} {% if item.is_signature %}signature{% endif %}">
+        <div class="menu-item-header">
+            <h4>{{ item.name }}</h4>
+            {% if item.is_signature %}<span class="tag tag-signature">招牌</span>{% endif %}
+            {% if item.is_sold_out %}<span class="tag tag-soldout">售罄</span>{% endif %}
+        </div>
+        <div class="menu-item-info">
+            <p class="price">¥{{ item.price_yuan }}</p>
+            <p class="spicy">辣度：{{ item.spicy_level }}</p>
+            <p class="desc">{{ item.description }}</p>
+            {% if item.tags %}
+            <div class="tags">
+                {% for tag in item.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="menu-item-actions">
+            <form method="post" action="{{ url_for('menu_toggle_soldout', item_id=item.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm">
+                    {{ '恢复' if item.is_sold_out else '售罄' }}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}订单详情 - 小餐厅管理系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>订单详情 - {{ order.id[:8] }}</h2>
+    <a href="{{ url_for('orders_page', table_id=order.table_id) }}" class="btn">返回</a>
+</div>
+
+<div class="detail-card">
+    <div class="detail-row"><span>桌号</span><span>{{ order.table_number }} 号</span></div>
+    <div class="detail-row"><span>状态</span><span class="badge badge-{{ order.status }}">{{ order.status }}</span></div>
+    <div class="detail-row"><span>服务员</span><span>{{ order.waiter or '-' }}</span></div>
+    <div class="detail-row"><span>创建时间</span><span>{{ order.created_at }}</span></div>
+    {% if order.placed_at %}<div class="detail-row"><span>下单时间</span><span>{{ order.placed_at }}</span></div>{% endif %}
+    {% if order.completed_at %}<div class="detail-row"><span>完成时间</span><span>{{ order.completed_at }}</span></div>{% endif %}
+</div>
+
+<h3>菜品明细</h3>
+<table class="data-table">
+    <thead>
+        <tr><th>菜品</th><th>单价</th><th>数量</th><th>小计</th><th>备注</th><th>状态</th></tr>
+    </thead>
+    <tbody>
+        {% for item in order.items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>¥{{ item.price_yuan }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>¥{{ item.subtotal_yuan }}</td>
+            <td>{{ item.notes or '-' }}</td>
+            <td>{{ item.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr><td colspan="3" style="text-align:right;"><strong>合计</strong></td><td colspan="3"><strong>¥{{ order.total_yuan }}</strong></td></tr>
+    </tfoot>
+</table>
+
+<div class="form-actions">
+    {% if order.status not in ['已完成', '已取消'] %}
+    <a href="{{ url_for('payment_page', order_ids=order.id) }}" class="btn btn-primary">去结账</a>
+    {% endif %}
+    <a href="{{ url_for('orders_page', table_id=order.table_id) }}" class="btn">返回点餐</a>
+</div>
+{% endblock %}
