@@ -32,7 +32,7 @@
             <h4>{{ o.table_number }}号桌 - 订单 {{ o.id[:8] }}</h4>
             <table class="data-table small">
                 <tbody>
-                    {% for item in o.items %}
+                    {% for item in o.order_items %}
                     {% if item.status != '已退菜' %}
                     <tr>
                         <td>{{ item.name }}{% if item.notes %} <small class="text-muted">({{ item.notes }})</small>{% endif %}</td>

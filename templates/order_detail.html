@@ -21,7 +21,7 @@
         <tr><th>菜品</th><th>单价</th><th>数量</th><th>小计</th><th>备注</th><th>状态</th></tr>
     </thead>
     <tbody>
-        {% for item in order.items %}
+        {% for item in order.order_items %}
         <tr>
             <td>{{ item.name }}</td>
             <td>¥{{ item.price_yuan }}</td>

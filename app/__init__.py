@@ -268,7 +268,7 @@ class Order:
             "id": self.id,
             "table_id": self.table_id,
             "table_number": self.table_number,
-            "items": [item.to_dict() for item in self.items],
+            "order_items": [item.to_dict() for item in self.items],
             "status": self.status.value,
             "waiter": self.waiter,
             "created_at": self.created_at.strftime("%Y-%m-%d %H:%M"),
